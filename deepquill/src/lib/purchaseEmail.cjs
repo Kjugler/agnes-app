@@ -26,6 +26,7 @@ function buildPurchaseConfirmationEmail({
   pointsAwarded = 500,
   totalPoints,
   claimAccountLink,
+  audiobookEbookIncluded = false,
 }) {
   // Handle both new format (object) and old format (number) for backward compatibility
   const awardResult = typeof pointsAwarded === 'object' && pointsAwarded !== null 
@@ -38,6 +39,41 @@ function buildPurchaseConfirmationEmail({
     ebook: 'eBook',
     audio_preorder: 'Audio Book (Preorder)',
   }[product] || 'Product';
+
+  const audioEbookText = audiobookEbookIncluded
+    ? `
+
+Read it now. Listen to it soon. Experience it both ways.
+
+Your complimentary complete eBook is included with this audiobook preorder. It is not a separate purchase.
+${downloadUrl ? `Download your eBook: ${downloadUrl}` : 'Your eBook download link is included when delivery can provide it.'}
+
+The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. The audiobook order remains pending until then.`
+    : `
+
+Your audio book preorder is confirmed. You'll receive your download link when it's available.`;
+
+  const audioEbookHtml = audiobookEbookIncluded
+    ? `
+              <p style="margin:20px 0 0 0;font-size:16px;line-height:1.6;color:#0a0a0a;">
+                <strong>Read it now. Listen to it soon. Experience it both ways.</strong>
+              </p>
+              <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#333333;">
+                Your complimentary complete eBook is included with this audiobook preorder. It is not a separate purchase.
+              </p>
+              ${downloadUrl ? `
+              <div style="margin:24px 0;text-align:center;">
+                <a href="${downloadUrl}" style="display:inline-block;padding:14px 28px;background-color:#00ff7f;color:#000000;text-decoration:none;border-radius:6px;font-weight:bold;font-size:16px;">
+                  Download your eBook
+                </a>
+              </div>` : ''}
+              <p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
+                The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. The audiobook order remains pending until then.
+              </p>`
+    : `
+              <p style="margin:20px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
+                Your audio book preorder is confirmed. You'll receive your download link when it's available.
+              </p>`;
   
   // eBook gets different subject
   const subject = product === 'ebook' 
@@ -156,9 +192,7 @@ On Windows: Right-click the file → Open with Microsoft Edge
 Download link: ${downloadUrl}
 
 If you have trouble accessing your eBook, please contact us at hello@theagnesprotocol.com.
-` : product === 'audio_preorder' ? `
-Your audio book preorder is confirmed. You'll receive your download link when it's available.
-` : `
+` : product === 'audio_preorder' ? audioEbookText : `
 Your order is being processed.
 `}
 
@@ -227,7 +261,7 @@ DeepQuill LLC
                 Tip: Add this email to your safe senders list to ensure you receive future updates.
               </p>
               ` : ''}
-              
+              ${product === 'audio_preorder' ? audioEbookHtml : ''}
               ${product === 'paperback' ? `
               <p style="margin:20px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
                 <strong>Free eBook:</strong> As promised, you'll receive a separate email shortly with your free eBook download link.
@@ -443,8 +477,66 @@ The Agnes Protocol
   return { subject, text, html };
 }
 
+/**
+ * Thank-you for an existing paid audiobook preorder.
+ * Includes the complimentary eBook link. Does not describe a new purchase.
+ */
+function buildAudiobookPreorderThankYouEmail({ recipientName, downloadUrl }) {
+  const name = String(recipientName || '').trim() || 'there';
+  const subject = 'Your Agnes Protocol eBook is ready';
+  const text = `
+Hello ${name},
+
+Thank you for preordering the audiobook of The Agnes Protocol directly from DeepQuill.
+
+Read it now. Listen to it soon. Experience it both ways.
+
+Your complimentary complete eBook is ready:
+${downloadUrl}
+
+This eBook is included with the audiobook preorder you already paid for. It is not a separate purchase, and it does not change that order.
+
+The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. Your audiobook order remains pending until then.
+
+This download link remains valid while your complimentary access is active. If it expires, write to hello@theagnesprotocol.com and we will send a fresh link.
+
+—Vector 🛰️
+DeepQuill LLC
+  `.trim();
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${subject}</title></head>
+<body style="margin:0;padding:0;background-color:#f5f5f5;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f5f5f5;">
+    <tr><td align="center" style="padding:40px 20px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background-color:#ffffff;border-radius:8px;">
+        <tr><td style="padding:40px 30px;">
+          <h1 style="margin:0 0 16px 0;font-size:24px;color:#0a0a0a;">Your eBook is ready</h1>
+          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#333333;">Hello ${name},</p>
+          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#333333;">Thank you for preordering the audiobook of <strong>The Agnes Protocol</strong> directly from DeepQuill.</p>
+          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#0a0a0a;"><strong>Read it now. Listen to it soon. Experience it both ways.</strong></p>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">Your complimentary complete eBook is included with the audiobook preorder you already paid for. It is not a separate purchase.</p>
+          <div style="margin:24px 0;text-align:center;">
+            <a href="${downloadUrl}" style="display:inline-block;padding:14px 28px;background-color:#00ff7f;color:#000000;text-decoration:none;border-radius:6px;font-weight:bold;font-size:16px;">Download your eBook</a>
+          </div>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. Your audiobook order remains pending until then.</p>
+          <p style="margin:0;font-size:13px;line-height:1.6;color:#666666;">If this link expires, write to hello@theagnesprotocol.com and we will send a fresh one.</p>
+          <p style="margin:24px 0 0 0;font-size:13px;line-height:1.6;color:#999999;">—Vector 🛰️<br>DeepQuill LLC</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>
+  `.trim();
+
+  return { subject, text, html };
+}
+
 module.exports = {
   buildPurchaseConfirmationEmail,
+  buildAudiobookPreorderThankYouEmail,
   buildClaimReaderProfileEmail,
   buildRememberPlaceEmail,
   buildChapterDeliveryEmail,

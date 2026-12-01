@@ -20,6 +20,7 @@ const { isSelfReferral, normalizeIdentityEmail } = require('../src/lib/selfRefer
 const envConfig = require('../src/config/env.cjs');
 const { awardPurchaseDailyPoints, awardReferralSponsorPoints } = require('../lib/points/awardPoints.cjs');
 const { recordLedgerEntry } = require('../lib/ledger/recordLedger.cjs');
+const { audioPreorderIncludesEbook } = require('../lib/audioEbookBenefit.cjs');
 const { getPointsRollupForUser } = require('../lib/pointsRollup.cjs');
 const { normalizeEmailDeliveryOutcome } = require('../lib/email/mandrillDeliveryOutcome.cjs');
 const { signReaderClaimToken } = require('../src/lib/readerClaimToken.cjs');
@@ -1446,6 +1447,24 @@ router.post(
                               purchaseId: createdPurchase.id,
                             },
                           });
+                          if (audioPreorderIncludesEbook()) {
+                            await recordLedgerEntry(prismaClient, {
+                              sessionId: session.id,
+                              userId: buyerUser.id,
+                              type: 'FULFILLMENT_EBOOK_GRANT',
+                              amount: null,
+                              currency: null,
+                              note: 'Complimentary eBook included with audiobook preorder',
+                              meta: {
+                                productOwed: 'ebook',
+                                benefit: 'audiobook_included_ebook',
+                                status: 'queued',
+                                shippingRequired: false,
+                                countsAsPurchase: false,
+                                purchaseId: createdPurchase.id,
+                              },
+                            });
+                          }
                         }
                       } catch (fulfillmentLedgerErr) {
                         console.error('[LEDGER] Failed to record fulfillment ledger entries', {
@@ -1798,7 +1817,7 @@ router.post(
             // Build download URL for eBook purchases (ebook) and free ebook for paperback purchases
             // Use APP_BASE_URL for testing (ngrok), fallback to SITE_URL, then production
             let downloadUrl = null;
-            if (product === 'ebook' || product === 'paperback') {
+            if (product === 'ebook' || product === 'paperback' || (product === 'audio_preorder' && audioPreorderIncludesEbook())) {
               const siteUrl = process.env.APP_BASE_URL || envConfig.SITE_URL || 'https://theagnesprotocol.com';
               downloadUrl = `${siteUrl}/ebook/download?session_id=${encodeURIComponent(session.id)}`;
               console.log('[WEBHOOK] Generated download URL', { siteUrl, downloadUrl, product });
@@ -1935,6 +1954,7 @@ router.post(
                 email: customerEmail,
                 sessionId: session.id,
                 product: product || 'unknown',
+                audiobookEbookIncluded: product === 'audio_preorder' && audioPreorderIncludesEbook(),
                 amountTotal: session.amount_total || 0,
                 currency: session.currency || 'usd',
                 downloadUrl,

@@ -3,6 +3,7 @@
 
 const { stripe } = require('../../src/lib/stripe.cjs');
 const { phoneForAdvertisingMatch } = require('../../lib/ads/phoneForAdvertisingMatch.cjs');
+const { audioPreorderIncludesEbook } = require('../../lib/audioEbookBenefit.cjs');
 
 /**
  * Trimmed INTERNAL_PROXY_SECRET only. Empty string = do not validate x-internal-proxy.
@@ -160,6 +161,7 @@ async function handleVerifySession(req, res) {
       amountTotal: session.amount_total,
       currency: session.currency,
       productType, // product type (paperback, ebook, audio_preorder)
+      audioEbookIncluded: productType === 'audio_preorder' && audioPreorderIncludesEbook(),
       contestJoined: contestJoined === true, // true when Purchase exists and user has CONTEST_JOIN
     });
   } catch (err) {

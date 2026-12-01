@@ -107,7 +107,53 @@ async function main() {
   assert.strictEqual(paidCheckoutEntitlesEbook({ amount_total: 0 }, 'ebook'), false);
   assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'paid', amount_total: 2195 }, 'ebook'), true);
   assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'paid', amount_total: 2600 }, 'paperback'), true);
+  assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'paid', amount_total: 1800 }, 'ebook'), true);
+  const previousAudioOffer = process.env.AUDIO_PREORDER_INCLUDES_EBOOK;
+  process.env.AUDIO_PREORDER_INCLUDES_EBOOK = 'false';
   assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'paid', amount_total: 1800 }, 'audio_preorder'), false);
+  process.env.AUDIO_PREORDER_INCLUDES_EBOOK = 'true';
+  assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'paid', amount_total: 1800 }, 'audio_preorder'), true);
+  assert.strictEqual(paidCheckoutEntitlesEbook({ payment_status: 'unpaid', amount_total: 1800 }, 'audio_preorder'), false);
+  if (previousAudioOffer == null) delete process.env.AUDIO_PREORDER_INCLUDES_EBOOK;
+  else process.env.AUDIO_PREORDER_INCLUDES_EBOOK = previousAudioOffer;
+  const { buildPurchaseConfirmationEmail, buildAudiobookPreorderThankYouEmail } = require('../src/lib/purchaseEmail.cjs');
+  const audioMail = buildPurchaseConfirmationEmail({
+    email: 'reader@example.com',
+    sessionId: 'cs_test_audio',
+    product: 'audio_preorder',
+    amountTotal: 1800,
+    downloadUrl: 'https://example.test/ebook',
+    audiobookEbookIncluded: true,
+    pointsAwarded: 0,
+  });
+  assert.match(audioMail.text, /not a separate purchase/);
+  assert.match(audioMail.text, /December 24, 2026/);
+  assert.match(audioMail.text, /\$18\.00/);
+  const plainAudio = buildPurchaseConfirmationEmail({
+    email: 'reader@example.com',
+    sessionId: 'cs_test_audio',
+    product: 'audio_preorder',
+    amountTotal: 1800,
+    pointsAwarded: 0,
+  });
+  assert.match(plainAudio.text, /when it's available/);
+  const ebookMail = buildPurchaseConfirmationEmail({
+    email: 'reader@example.com',
+    sessionId: 'cs_test_ebook',
+    product: 'ebook',
+    amountTotal: 1200,
+    downloadUrl: 'https://example.test/ebook',
+    pointsAwarded: 0,
+  });
+  assert.doesNotMatch(ebookMail.text, /December 24, 2026/);
+  const thanks = buildAudiobookPreorderThankYouEmail({
+    recipientName: 'Kathy Harker',
+    downloadUrl: 'https://example.test/grant',
+  });
+  assert.match(thanks.subject, /eBook is ready/);
+  assert.match(thanks.text, /Kathy Harker/);
+  assert.match(thanks.text, /not a separate purchase/);
+  assert.match(thanks.text, /December 24, 2026/);
 
   const prisma = memoryPrisma();
   const now = new Date('2026-11-03T20:00:00.000Z');

@@ -17,6 +17,7 @@ const { normalizeEmailDeliveryOutcome } = require('./mandrillDeliveryOutcome.cjs
 const { applyGlobalEmailBanner } = require('../../src/lib/emailBanner.cjs');
 const { guardMailableEmail } = require('./guardMailableEmail.cjs');
 const { isPaperbackPriceId } = require('../paperbackOffer.cjs');
+const { audioPreorderIncludesEbook } = require('../audioEbookBenefit.cjs');
 
 function getMailchimpClient() {
   const apiKey = process.env.MAILCHIMP_TRANSACTIONAL_KEY;
@@ -209,8 +210,9 @@ async function resendPurchaseConfirmation(prismaClient, purchaseId) {
   const { purchase, session, product, customerEmail } = loaded;
   const siteUrl = resolveSiteUrl();
 
+  const audiobookEbookIncluded = product === 'audio_preorder' && audioPreorderIncludesEbook();
   let downloadUrl = null;
-  if (product === 'ebook' || product === 'paperback') {
+  if (product === 'ebook' || product === 'paperback' || audiobookEbookIncluded) {
     downloadUrl = `${siteUrl}/ebook/download?session_id=${encodeURIComponent(session.id)}`;
   }
 
@@ -246,6 +248,7 @@ async function resendPurchaseConfirmation(prismaClient, purchaseId) {
     email: customerEmail,
     sessionId: session.id,
     product,
+    audiobookEbookIncluded,
     amountTotal: session.amount_total ?? purchase.amount ?? 0,
     currency: session.currency || purchase.currency || 'usd',
     downloadUrl,
