@@ -30,7 +30,6 @@ import {
   hubEyebrowStyle,
   hubPageShellStyle,
   hubPrimaryButtonStyle,
-  hubSecondaryButtonStyle,
 } from '@/lib/hubTheme';
 import { copyNavParams } from '@/lib/funnelVisit';
 import { FUNNEL_EVENT_TYPES, trackFunnelEvent, useAdvertisingClickIdsPermitted } from '@/lib/funnelTracking';
@@ -39,6 +38,8 @@ import { FUNNEL_EVENT_TYPES, trackFunnelEvent, useAdvertisingClickIdsPermitted }
 let lastCatalogPageViewAt = 0;
 
 const BOOK_COVER_SRC = '/og/book-cover-og.jpg';
+const AUDIOBOOK_COVER_SRC = '/images/agnes-audiobook-cover.webp';
+const EBOOK_COVER_SRC = '/images/agnes-ebook-cover.webp';
 const EBOOK_VALUE_LABEL = '$12';
 
 type DiscountState =
@@ -355,11 +356,11 @@ export default function CatalogClient() {
 
   const buyProductLabel = (product: (typeof PRODUCTS)[number]) => {
     if (!discount.active) {
-      if (product.id === 'audio_preorder') return `Preorder Audio — ${product.displayPrice}`;
+      if (product.id === 'audio_preorder') return `Preorder Audiobook — ${product.displayPrice}`;
       return `Buy ${product.title} — ${product.displayPrice}`;
     }
     const final = formatDiscountedPrice(product.priceCents);
-    if (product.id === 'audio_preorder') return `Preorder Audio — ${final}`;
+    if (product.id === 'audio_preorder') return `Preorder Audiobook — ${final}`;
     return `Buy ${product.title} — ${final}`;
   };
 
@@ -606,39 +607,84 @@ export default function CatalogClient() {
             marginBottom: '40px',
           }}
         >
-          {[ebook, audio].map((product) => (
+          {[ebook, audio].map((product) => {
+            const isAudio = product.id === 'audio_preorder';
+            return (
             <div key={product.id} style={secondaryCardStyle()}>
-              <p
+              <div
                 style={{
-                  margin: 0,
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: HUB_THEME.textMuted,
+                  display: 'flex',
+                  flexDirection: isNarrow ? 'column' : 'row',
+                  gap: '16px',
+                  alignItems: isNarrow ? 'center' : 'flex-start',
+                  flex: 1,
                 }}
               >
-                {product.title}
-              </p>
-              <PriceStack priceCents={product.priceCents} discount={discount} />
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted, flex: 1 }}>
-                {product.id === 'ebook'
-                  ? 'Instant download after checkout.'
-                  : 'Preorder now — we\u2019ll email you when it\u2019s ready.'}
-              </p>
+                <img
+                  src={isAudio ? AUDIOBOOK_COVER_SRC : EBOOK_COVER_SRC}
+                  alt={isAudio ? 'The Agnes Protocol audiobook cover' : 'The Agnes Protocol eBook cover'}
+                  width={600}
+                  height={900}
+                  style={{
+                    width: isNarrow ? 'min(72%, 210px)' : 'min(46%, 196px)',
+                    height: 'auto',
+                    flexShrink: 0,
+                    borderRadius: '4px',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.18)',
+                  }}
+                />
+                <div style={{ flex: 1, minWidth: 0, width: '100%', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                      color: HUB_THEME.textMuted,
+                    }}
+                  >
+                    {isAudio ? 'Audiobook (Preorder)' : product.title}
+                  </p>
+                  <PriceStack priceCents={product.priceCents} discount={discount} />
+                  {isAudio ? (
+                    <>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, fontWeight: 600, color: HUB_THEME.text }}>
+                        Read it now. Listen to it soon. Experience it both ways.
+                      </p>
+                      <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.35, fontWeight: 700, color: HUB_THEME.text }}>
+                        FREE $12 eBook included!
+                      </p>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
+                        Delivered immediately after purchase.
+                      </p>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
+                        <strong style={{ color: HUB_THEME.text }}>Expected by December 24, 2026.</strong> Earlier delivery may be possible.
+                      </p>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
+                        Narrated in the author&apos;s own voice, with AI-assisted audio production.
+                      </p>
+                      <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.45, color: '#999999' }}>
+                        Combined retail value <span style={{ textDecoration: 'line-through' }}>$30.00</span>
+                      </p>
+                    </>
+                  ) : (
+                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
+                      Instant download after checkout.
+                    </p>
+                  )}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => handleBuyClick(product.id)}
-                style={
-                  product.id === 'ebook'
-                    ? hubPrimaryButtonStyle(true)
-                    : hubSecondaryButtonStyle()
-                }
+                style={hubPrimaryButtonStyle(true)}
               >
                 {buyProductLabel(product)}
               </button>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <p
