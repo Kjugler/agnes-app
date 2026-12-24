@@ -72,7 +72,7 @@ export default function OrderConfirmationClient({ sessionId }: OrderConfirmation
     const map: Record<string, string> = {
       paperback: 'Paperback Book',
       ebook: 'eBook',
-      audio_preorder: 'Audio Pre-order',
+      audio_preorder: 'The Agnes Protocol — Cinematic Audiobook',
     };
     return map[productType] || productType;
   }
@@ -330,12 +330,18 @@ export default function OrderConfirmationClient({ sessionId }: OrderConfirmation
             <span aria-hidden>✓</span>
             <span>Your confirmation email is on its way</span>
           </p>
-          {sessionData?.audioEbookIncluded && sessionId ? (
+          {sessionData?.productType === 'audio_preorder' ? (
             <p style={{ fontSize: '14px', color: HUB_THEME.text, margin: '8px 0 0', textAlign: 'center', lineHeight: 1.5 }}>
-              Your complimentary eBook is ready now. The audiobook is expected by December 24, 2026.{' '}
-              <a href={`/ebook/download?session_id=${encodeURIComponent(sessionId)}`} style={{ color: '#15803d' }}>
-                Download your eBook
-              </a>
+              {sessionData?.audioEbookIncluded && sessionId ? (
+                <>
+                  Your complimentary eBook is ready now.{' '}
+                  <a href={`/ebook/download?session_id=${encodeURIComponent(sessionId)}`} style={{ color: '#15803d' }}>
+                    Download your eBook
+                  </a>
+                  .{' '}
+                </>
+              ) : null}
+              Download instructions for the audiobook will be delivered separately by email following purchase.
             </p>
           ) : null}
         </div>

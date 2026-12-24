@@ -232,7 +232,7 @@ export default function SalesLedgerPage() {
             <option value="all">All</option>
             <option value="paperback">Paperback</option>
             <option value="ebook">eBook</option>
-            <option value="audio_preorder">Audio preorder</option>
+            <option value="audio_preorder">Cinematic Audiobook</option>
           </select>
         </label>
         <label style={{ display: 'flex', flexDirection: 'column', fontSize: 12, gap: 4 }}>

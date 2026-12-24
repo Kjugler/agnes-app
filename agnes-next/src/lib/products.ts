@@ -33,8 +33,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'audio_preorder',
-    title: 'Audio (Preorder)',
-    description: 'Audio book preorder',
+    title: 'The Agnes Protocol — Cinematic Audiobook',
+    description: 'Cinematic audiobook. MP3 and M4B included.',
     priceCents: 1800, // $18.00
     displayPrice: '$18.00',
   },

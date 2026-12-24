@@ -19,7 +19,7 @@ function buildTrustPurchaseEmail({ sessionId, product }) {
     {
       paperback: 'Paperback',
       ebook: 'eBook',
-      audio_preorder: 'Audio Book (Preorder)',
+      audio_preorder: 'The Agnes Protocol — Cinematic Audiobook',
     }[product] || 'Order';
 
   const subject = 'Your payment was received';

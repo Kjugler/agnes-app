@@ -51,7 +51,7 @@ function buildReferrerCommissionEmail({
     const productNameMap = {
       paperback: 'Paperback',
       ebook: 'eBook',
-      audio_preorder: 'Audio Book (Preorder)',
+      audio_preorder: 'The Agnes Protocol — Cinematic Audiobook',
     };
     productLabel = productNameMap[product] || product;
   }

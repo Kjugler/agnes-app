@@ -60,7 +60,7 @@ export default function ThankYouClient({ sessionId }: ThankYouClientProps) {
     const map: Record<string, string> = {
       paperback: 'Paperback Book',
       ebook: 'eBook',
-      audio_preorder: 'Audio Pre-order',
+      audio_preorder: 'The Agnes Protocol — Cinematic Audiobook',
     };
     return map[productType] || productType;
   }

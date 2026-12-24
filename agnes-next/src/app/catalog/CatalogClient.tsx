@@ -356,11 +356,11 @@ export default function CatalogClient() {
 
   const buyProductLabel = (product: (typeof PRODUCTS)[number]) => {
     if (!discount.active) {
-      if (product.id === 'audio_preorder') return `Preorder Audiobook — ${product.displayPrice}`;
+      if (product.id === 'audio_preorder') return `Order Audiobook — ${product.displayPrice}`;
       return `Buy ${product.title} — ${product.displayPrice}`;
     }
     const final = formatDiscountedPrice(product.priceCents);
-    if (product.id === 'audio_preorder') return `Preorder Audiobook — ${final}`;
+    if (product.id === 'audio_preorder') return `Order Audiobook — ${final}`;
     return `Buy ${product.title} — ${final}`;
   };
 
@@ -644,25 +644,28 @@ export default function CatalogClient() {
                       color: HUB_THEME.textMuted,
                     }}
                   >
-                    {isAudio ? 'Audiobook (Preorder)' : product.title}
+                    {isAudio ? 'The Agnes Protocol — Cinematic Audiobook' : product.title}
                   </p>
                   <PriceStack priceCents={product.priceCents} discount={discount} />
                   {isAudio ? (
                     <>
                       <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, fontWeight: 600, color: HUB_THEME.text }}>
-                        Read it now. Listen to it soon. Experience it both ways.
+                        Available now.
+                      </p>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
+                        Runtime: 12 hours and 23 minutes. MP3 and M4B formats included.
                       </p>
                       <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.35, fontWeight: 700, color: HUB_THEME.text }}>
                         FREE $12 eBook included!
                       </p>
                       <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
-                        Delivered immediately after purchase.
+                        The eBook is delivered immediately after purchase.
                       </p>
                       <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
-                        <strong style={{ color: HUB_THEME.text }}>Expected by December 24, 2026.</strong> Earlier delivery may be possible.
+                        Download instructions for the audiobook will be delivered separately by email following purchase.
                       </p>
                       <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.45, color: HUB_THEME.textMuted }}>
-                        Narrated in the author&apos;s own voice, with AI-assisted audio production.
+                        This cinematic audiobook features AI-generated narration and character voices, combined with music and sound effects. The production was creatively directed, reviewed and approved by the author.
                       </p>
                       <p style={{ margin: '4px 0 0', fontSize: '14px', lineHeight: 1.45, color: '#999999' }}>
                         Combined retail value <span style={{ textDecoration: 'line-through' }}>$30.00</span>

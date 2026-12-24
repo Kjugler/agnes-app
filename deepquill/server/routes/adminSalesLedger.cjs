@@ -28,7 +28,7 @@ router.use((req, res, next) => {
 const PRODUCT_LABELS = {
   paperback: 'Paperback',
   ebook: 'eBook',
-  audio_preorder: 'Audio preorder',
+  audio_preorder: 'Cinematic Audiobook',
   unknown: 'Unknown',
 };
 

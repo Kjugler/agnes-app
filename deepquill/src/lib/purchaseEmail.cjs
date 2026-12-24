@@ -37,29 +37,36 @@ function buildPurchaseConfirmationEmail({
   const productName = {
     paperback: 'Paperback',
     ebook: 'eBook',
-    audio_preorder: 'Audio Book (Preorder)',
+    audio_preorder: 'The Agnes Protocol — Cinematic Audiobook',
   }[product] || 'Product';
 
   const audioEbookText = audiobookEbookIncluded
     ? `
 
-Read it now. Listen to it soon. Experience it both ways.
+The Agnes Protocol — Cinematic Audiobook is available now.
 
-Your complimentary complete eBook is included with this audiobook preorder. It is not a separate purchase.
+Runtime: 12 hours and 23 minutes. MP3 and M4B formats included.
+
+Your complimentary complete eBook is included with this audiobook purchase. It is not a separate purchase.
 ${downloadUrl ? `Download your eBook: ${downloadUrl}` : 'Your eBook download link is included when delivery can provide it.'}
 
-The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. The audiobook order remains pending until then.`
+Download instructions for the audiobook will be delivered separately by email following purchase.
+
+This cinematic audiobook features AI-generated narration and character voices, combined with music and sound effects. The production was creatively directed, reviewed and approved by the author.`
     : `
 
-Your audio book preorder is confirmed. You'll receive your download link when it's available.`;
+Your cinematic audiobook order is confirmed. Download instructions will be delivered separately by email following purchase.`;
 
   const audioEbookHtml = audiobookEbookIncluded
     ? `
               <p style="margin:20px 0 0 0;font-size:16px;line-height:1.6;color:#0a0a0a;">
-                <strong>Read it now. Listen to it soon. Experience it both ways.</strong>
+                <strong>The Agnes Protocol — Cinematic Audiobook is available now.</strong>
               </p>
               <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#333333;">
-                Your complimentary complete eBook is included with this audiobook preorder. It is not a separate purchase.
+                Runtime: 12 hours and 23 minutes. MP3 and M4B formats included.
+              </p>
+              <p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#333333;">
+                Your complimentary complete eBook is included with this audiobook purchase. It is not a separate purchase.
               </p>
               ${downloadUrl ? `
               <div style="margin:24px 0;text-align:center;">
@@ -68,11 +75,14 @@ Your audio book preorder is confirmed. You'll receive your download link when it
                 </a>
               </div>` : ''}
               <p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
-                The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. The audiobook order remains pending until then.
+                Download instructions for the audiobook will be delivered separately by email following purchase.
+              </p>
+              <p style="margin:12px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
+                This cinematic audiobook features AI-generated narration and character voices, combined with music and sound effects. The production was creatively directed, reviewed and approved by the author.
               </p>`
     : `
               <p style="margin:20px 0 0 0;font-size:14px;line-height:1.6;color:#333333;">
-                Your audio book preorder is confirmed. You'll receive your download link when it's available.
+                Your cinematic audiobook order is confirmed. Download instructions will be delivered separately by email following purchase.
               </p>`;
   
   // eBook gets different subject
@@ -487,16 +497,18 @@ function buildAudiobookPreorderThankYouEmail({ recipientName, downloadUrl }) {
   const text = `
 Hello ${name},
 
-Thank you for preordering the audiobook of The Agnes Protocol directly from DeepQuill.
+Thank you for purchasing the cinematic audiobook of The Agnes Protocol directly from DeepQuill.
 
-Read it now. Listen to it soon. Experience it both ways.
+The Agnes Protocol — Cinematic Audiobook is available now.
 
 Your complimentary complete eBook is ready:
 ${downloadUrl}
 
-This eBook is included with the audiobook preorder you already paid for. It is not a separate purchase, and it does not change that order.
+This eBook is included with the audiobook purchase you already paid for. It is not a separate purchase, and it does not change that order.
 
-The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. Your audiobook order remains pending until then.
+Download instructions for the audiobook will be delivered separately by email following purchase.
+
+This cinematic audiobook features AI-generated narration and character voices, combined with music and sound effects. The production was creatively directed, reviewed and approved by the author.
 
 This download link remains valid while your complimentary access is active. If it expires, write to hello@theagnesprotocol.com and we will send a fresh link.
 
@@ -515,13 +527,14 @@ DeepQuill LLC
         <tr><td style="padding:40px 30px;">
           <h1 style="margin:0 0 16px 0;font-size:24px;color:#0a0a0a;">Your eBook is ready</h1>
           <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#333333;">Hello ${name},</p>
-          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#333333;">Thank you for preordering the audiobook of <strong>The Agnes Protocol</strong> directly from DeepQuill.</p>
-          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#0a0a0a;"><strong>Read it now. Listen to it soon. Experience it both ways.</strong></p>
-          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">Your complimentary complete eBook is included with the audiobook preorder you already paid for. It is not a separate purchase.</p>
+          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#333333;">Thank you for purchasing the cinematic audiobook of <strong>The Agnes Protocol</strong> directly from DeepQuill.</p>
+          <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#0a0a0a;"><strong>The Agnes Protocol — Cinematic Audiobook is available now.</strong></p>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">Your complimentary complete eBook is included with the audiobook purchase you already paid for. It is not a separate purchase.</p>
           <div style="margin:24px 0;text-align:center;">
             <a href="${downloadUrl}" style="display:inline-block;padding:14px 28px;background-color:#00ff7f;color:#000000;text-decoration:none;border-radius:6px;font-weight:bold;font-size:16px;">Download your eBook</a>
           </div>
-          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">The audiobook is narrated in the author's own voice, with AI-assisted audio production. We expect to deliver it by December 24, 2026. Earlier delivery may be possible. Your audiobook order remains pending until then.</p>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">Download instructions for the audiobook will be delivered separately by email following purchase.</p>
+          <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#333333;">This cinematic audiobook features AI-generated narration and character voices, combined with music and sound effects. The production was creatively directed, reviewed and approved by the author.</p>
           <p style="margin:0;font-size:13px;line-height:1.6;color:#666666;">If this link expires, write to hello@theagnesprotocol.com and we will send a fresh one.</p>
           <p style="margin:24px 0 0 0;font-size:13px;line-height:1.6;color:#999999;">—Vector 🛰️<br>DeepQuill LLC</p>
         </td></tr>

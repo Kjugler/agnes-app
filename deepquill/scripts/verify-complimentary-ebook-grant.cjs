@@ -127,8 +127,13 @@ async function main() {
     pointsAwarded: 0,
   });
   assert.match(audioMail.text, /not a separate purchase/);
-  assert.match(audioMail.text, /December 24, 2026/);
+  assert.match(audioMail.text, /delivered separately by email following purchase/);
+  assert.match(audioMail.text, /12 hours and 23 minutes/);
+  assert.match(audioMail.text, /MP3 and M4B/);
+  assert.match(audioMail.text, /AI-generated narration and character voices/);
   assert.match(audioMail.text, /\$18\.00/);
+  assert.doesNotMatch(audioMail.text, /December 24, 2026/);
+  assert.doesNotMatch(audioMail.text, /preorder/i);
   const plainAudio = buildPurchaseConfirmationEmail({
     email: 'reader@example.com',
     sessionId: 'cs_test_audio',
@@ -136,7 +141,7 @@ async function main() {
     amountTotal: 1800,
     pointsAwarded: 0,
   });
-  assert.match(plainAudio.text, /when it's available/);
+  assert.match(plainAudio.text, /delivered separately by email following purchase/);
   const ebookMail = buildPurchaseConfirmationEmail({
     email: 'reader@example.com',
     sessionId: 'cs_test_ebook',
@@ -153,7 +158,8 @@ async function main() {
   assert.match(thanks.subject, /eBook is ready/);
   assert.match(thanks.text, /Kathy Harker/);
   assert.match(thanks.text, /not a separate purchase/);
-  assert.match(thanks.text, /December 24, 2026/);
+  assert.match(thanks.text, /delivered separately by email following purchase/);
+  assert.doesNotMatch(thanks.text, /December 24, 2026/);
 
   const prisma = memoryPrisma();
   const now = new Date('2026-11-03T20:00:00.000Z');
